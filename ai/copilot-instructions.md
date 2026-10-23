@@ -1,4 +1,5 @@
 ## Environment
+- Use zsh on WSL/Linux/macOS, never bash or bash-specific syntax; use PowerShell on Windows.
 - Windows symlinks/junctions must be created from Windows, not WSL. WSL symlinks appear valid but Windows apps cannot follow them.
 - WSL 9p/drvfs mounts (`/mnt/c`, UNC shares) reject `utime`/`copystat`; run timestamp-preserving copies natively on Windows. Probe a tiny file first (write, `os.utime`, confirm), because `shutil.copy2`/`move` copy the whole file before `copystat` fails.
 - For paths containing `'` or `!`, never use double quotes (`!` triggers history expansion); use `$'...'` with `\'`, or single quotes with `'\''`.
