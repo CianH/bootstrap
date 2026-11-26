@@ -277,6 +277,38 @@ else
     echo "  ! Skipping memory symlink - docs repo not found at $DEV_ROOT/docs"
 fi
 
+# Skills and agents - requires scripts repo
+link_copilot_skills_and_agents() {
+    setopt local_options null_glob
+    local scripts_ai="$DEV_ROOT/scripts/ai"
+    local skill agent name
+
+    run_step "Create ~/.copilot/skills" mkdir -p ~/.copilot/skills
+    run_step "Create ~/.copilot/agents" mkdir -p ~/.copilot/agents
+
+    for skill in "$scripts_ai"/skills/*/SKILL.md; do
+        skill="${skill:h}"
+        name="${skill:t}"
+        # Windows-only skills read local Windows files, which WSL can reach but macOS and Linux cannot
+        if [[ -z "$WSL_DISTRO_NAME" ]] && grep -q '^platform: windows-only$' "$skill/SKILL.md"; then
+            echo "  - Skipping $name (windows-only)"
+            continue
+        fi
+        run_step "Link skill $name" link_file "$skill" ~/.copilot/skills/"$name"
+    done
+
+    for agent in "$scripts_ai"/agents/*.md; do
+        name="${agent:t}"
+        run_step "Link agent $name" link_file "$agent" ~/.copilot/agents/"$name"
+    done
+}
+
+if [[ -d "$DEV_ROOT/scripts/ai" ]]; then
+    link_copilot_skills_and_agents
+else
+    echo "  ! Skipping skills and agents - scripts repo not found at $DEV_ROOT/scripts"
+fi
+
 # ------------------------------
 # Done
 # ------------------------------

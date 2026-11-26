@@ -110,6 +110,28 @@ function Test-RealDirectory {
 	return $item -and $item.PSIsContainer -and -not ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint)
 }
 
+function Install-CopilotLinks {
+	param(
+		[string]$Kind,
+		[string]$Directory,
+		[System.IO.FileSystemInfo[]]$Items
+	)
+
+	Invoke-SetupStep "Copilot $Kind directory" {
+		Ensure-RealDirectory -Path $Directory -Description "Copilot $Kind directory"
+	}
+	if (-not (Test-RealDirectory $Directory)) { return }
+
+	foreach ($item in $Items) {
+		Invoke-SetupStep "Copilot $Kind ($($item.Name))" {
+			Set-SafeSymlink `
+				-LinkPath (Join-Path $Directory $item.Name) `
+				-TargetPath $item.FullName `
+				-Description "Copilot $Kind ($($item.Name))"
+		}
+	}
+}
+
 function Install-PoshGitForPowerShell7 {
 	$pwsh = Get-Command pwsh -ErrorAction SilentlyContinue
 	if (-not $pwsh) {
@@ -338,6 +360,19 @@ if (Test-Path $docsMemory) {
 	}
 } else {
 	Write-Host "  ! Skipping memory symlink - docs repo not found at $devRoot\docs" -ForegroundColor Yellow
+}
+
+# Skills and agents - requires scripts repo
+$scriptsAi = Join-Path $devRoot "scripts\ai"
+if (Test-Path $scriptsAi) {
+	$skills = Get-ChildItem (Join-Path $scriptsAi "skills") -Directory |
+		Where-Object { Test-Path (Join-Path $_.FullName "SKILL.md") }
+	$agents = Get-ChildItem (Join-Path $scriptsAi "agents") -Filter "*.md" -File
+
+	Install-CopilotLinks -Kind "skills" -Directory "$copilotDir\skills" -Items $skills
+	Install-CopilotLinks -Kind "agents" -Directory "$copilotDir\agents" -Items $agents
+} else {
+	Write-Host "  ! Skipping skills and agents - scripts repo not found at $devRoot\scripts" -ForegroundColor Yellow
 }
 
 if ($setupFailures.Count -gt 0) {
