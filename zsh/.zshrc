@@ -62,6 +62,11 @@ unsetopt share_history       # Keep live histories session-local
 setopt inc_append_history    # Append each command to the shared history file
 
 # ------------------------------
+# fnm (Node version manager)
+# ------------------------------
+command -v fnm &>/dev/null && eval "$(fnm env --use-on-cd)"
+
+# ------------------------------
 # Local overrides (not in repo)
 # ------------------------------
 [[ -f $ZDOTDIR/.zshrc.local ]] && source $ZDOTDIR/.zshrc.local
