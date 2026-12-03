@@ -7,6 +7,7 @@
 
 ## Git
 - Fold a fix to unpushed work into the commit that introduced it; never stack fix or revert commits. Keep PR review and linter feedback in separate commits.
+- Never create revert commits; undo unpushed work by removing the commit from history while preserving unrelated changes.
 - Never rename a branch or raise renaming in any form, including as one option among several; use the existing name.
 - Never use `git add -A` — always stage specific files explicitly.
 - Use conventional commits.
